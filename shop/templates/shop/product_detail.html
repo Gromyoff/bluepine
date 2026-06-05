@@ -1,0 +1,76 @@
+{% extends 'shop/base.html' %}
+{% load custom_filters %}
+
+{% block content %}
+<div class="product-page-container">
+    <!-- ЛЕВАЯ КОЛОНКА -->
+    <div class="product-left">
+        <img src="{{ product.image.url }}" class="main-product-img">
+    </div>
+
+    <!-- СРЕДНЯЯ КОЛОНКА (Характеристики) -->
+    <div class="product-center">
+        <h1>{{ product.name }}</h1>
+        
+        <div class="specs-section">
+            <h3>О товаре</h3>
+            <ul class="specs-list">
+                {% if product.brand %}<li><span class="spec-name">Бренд</span><span class="spec-dots"></span><span class="spec-value">{{ product.brand }}</span></li>{% endif %}
+                {% if product.product_type %}<li><span class="spec-name">Тип</span><span class="spec-dots"></span><span class="spec-value">{{ product.product_type }}</span></li>{% endif %}
+                {% if product.color %}<li><span class="spec-name">Цвет</span><span class="spec-dots"></span><span class="spec-value">{{ product.color }}</span></li>{% endif %}
+                {% if product.composition %}<li><span class="spec-name">Состав</span><span class="spec-dots"></span><span class="spec-value">{{ product.composition }}</span></li>{% endif %}
+                {% if product.purpose %}<li><span class="spec-name">Предназначено для</span><span class="spec-dots"></span><span class="spec-value">{{ product.purpose }}</span></li>{% endif %}
+                {% if product.warranty %}<li><span class="spec-name">Гарантийный срок</span><span class="spec-dots"></span><span class="spec-value">{{ product.warranty }}</span></li>{% endif %}
+            </ul>
+        </div>
+
+        <div class="description-section">
+            <h3>Описание</h3>
+            <p>{{ product.description }}</p>
+        </div>
+    </div>
+
+        <!-- ПРАВАЯ КОЛОНКА (Плашка покупки) -->
+    <div class="product-right">
+        <div class="purchase-card">
+            <div class="price-now">{{ product.price }} руб.</div>
+            
+            <div class="cart-controls-wrapper" style="width: 100%; height: 50px;">
+                {% if product.id|stringformat:"s" in request.session.cart %}
+                    <!-- Если товар в корзине: показываем - 1 + -->
+                    <div class="quantity-selector" style="height: 100%; border: 1px solid #007bff;">
+                        <a href="{% url 'remove_from_cart' product.id %}" class="qty-btn">-</a>
+                        <span class="qty-num">{{ request.session.cart|get_item:product.id }}</span>
+                        <a href="{% url 'add_to_cart' product.id %}" class="qty-btn">+</a>
+                    </div>
+                {% else %}
+                    <!-- Если нет: обычная синяя кнопка -->
+                    <button class="buy-now-btn" style="width: 100%; height: 100%;" onclick="addToCart({{ product.id }})">Добавить в корзину</button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div> <!-- ВОТ ЭТОТ ДИВ ЗАКРЫВАЕТ product-page-container (строка 5) -->
+
+<!-- Всплывающее уведомление -->
+<div id="cart-notification" class="cart-notification">
+    <span class="check-icon">✓</span> Товар добавлен в корзину
+</div>
+
+
+<script>
+function addToCart(productId) {
+    // Делаем фоновый запрос к серверу без перезагрузки страницы
+    fetch(`/add-to-cart/${productId}/`)
+    .then(response => {
+        const toast = document.getElementById('cart-notification');
+        toast.style.display = 'block'; // Показываем черную плашку
+        
+        setTimeout(() => {
+            toast.style.display = 'none';
+            location.reload(); // Обновляем страницу, чтобы счетчик в шапке изменился
+        }, 1200);
+    });
+}
+</script>
+{% endblock %}
